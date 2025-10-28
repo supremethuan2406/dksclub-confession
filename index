@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DKSCLUB - Chia Sẻ Cảm Nhận Cuộc Đua Kì Thú</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Giữ nguyên CSS từ mã cũ */
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #74b9ff, #feca57);
+            color: #333;
+            min-height: 100vh;
+        }
+        header {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            margin: 0;
+            color: #0984e3;
+            font-size: 2.5em;
+        }
+        header p {
+            margin: 10px 0 0;
+            font-size: 1.2em;
+            color: #636e72;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #shareForm {
+            margin-bottom: 30px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        button {
+            padding: 12px 24px;
+            background-color: #00b894;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #00a085;
+        }
+        #feelingsList {
+            margin-top: 30px;
+        }
+        .feeling {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #0984e3;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .feeling strong {
+            color: #0984e3;
+            font-size: 1.1em;
+        }
+        .feeling em {
+            color: #636e72;
+            font-size: 0.9em;
+        }
+        .icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background-color: #feca57;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 2em; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>DKSCLUB</h1>
+        <p>Chia sẻ cảm nhận về hành trình "Cuộc Đua Kì Thú" - Nơi mọi thành viên kết nối và lan tỏa năng lượng!</p>
+    </header>
+    
+    <div class="container">
+        <form id="shareForm">
+            <h2>Chia Sẻ Cảm Nhận Của Bạn</h2>
+            <input type="text" id="name" placeholder="Tên của bạn (ví dụ: Nguyễn Văn A)" required>
+            <textarea id="feeling" placeholder="Hãy chia sẻ cảm nhận về Cuộc Đua Kì Thú... (Ví dụ: Trải nghiệm thú vị nhất là gì?)" rows="5" required></textarea>
+            <button type="submit">Chia Sẻ Ngay</button>
+        </form>
+        
+        <div id="feelingsList">
+            <h2>Cảm Nhận Từ Thành Viên</h2>
+            <!-- Cảm nhận sẽ hiển thị ở đây -->
+        </div>
+    </div>
+
+    <script>
+        const shareForm = document.getElementById('shareForm');
+        const feelingsList = document.getElementById('feelingsList');
+        const nameInput = document.getElementById('name');
+        const feelingInput = document.getElementById('feeling');
+
+        // Cấu hình GitHub API
+        const GITHUB_USERNAME = 'YOUR_GITHUB_USERNAME'; // Thay bằng tên user GitHub của bạn
+        const REPO_NAME = 'YOUR_REPO_NAME'; // Thay bằng tên repo (ví dụ: dksclub-feelings)
+        const PAT = 'YOUR_PAT'; // Thay bằng Personal Access Token của bạn (đừng chia sẻ công khai!)
+
+        // Hàm tải cảm nhận từ GitHub Issues
+        async function loadFeelings() {
+            feelingsList.innerHTML = '<h2>Cảm Nhận Từ Thành Viên</h2>';
+            try {
+                const response = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/issues?state=open&sort=created&direction=desc`);
+                const issues = await response.json();
+                issues.forEach(issue => {
+                    const feelingDiv = document.createElement('div');
+                    feelingDiv.className = 'feeling';
+                    feelingDiv.innerHTML = `
+                        <span class="icon"></span>
+                        <strong>${issue.title}:</strong> ${issue.body}
+                        <br><em>Được chia sẻ vào ${new Date(issue.created_at).toLocaleString('vi-VN')}</em>
+                    `;
+                    feelingsList.appendChild(feelingDiv);
+                });
+            } catch (error) {
+                console.error('Lỗi tải cảm nhận:', error);
+            }
+        }
+
+        // Hàm lưu cảm nhận vào GitHub Issues
+        shareForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const text = feelingInput.value.trim();
+            if (name && text) {
+                try {
+                    const response = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/issues`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `token ${PAT}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            title: name,
+                            body: text
+                        })
+                    });
+                    if (response.ok) {
+                        nameInput.value = '';
+                        feelingInput.value = '';
+                        loadFeelings(); // Tải lại danh sách
+                        alert('Cảm ơn bạn đã chia sẻ! Cảm nhận của bạn đã được lưu.');
+                    } else {
+                        alert('Có lỗi xảy ra, vui lòng thử lại.');
+                    }
+                } catch (error) {
+                    console.error('Lỗi lưu cảm nhận:', error);
+                    alert('Có lỗi xảy ra, vui lòng thử lại.');
+                }
+            }
+        });
+
+        // Tải cảm nhận khi trang mở
+        loadFeelings();
+    </script>
+</body>
+</html>
